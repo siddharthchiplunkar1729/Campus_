@@ -5,36 +5,35 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import ForgotPassword from './pages/ForgotPassword';
+import Dashboard from './pages/Dashboard';
+import Tasks from './pages/Tasks';
+import HubPage from './pages/HubPage';
+import NotificationsPage from './pages/NotificationsPage';
 
 // Core Application Component
 
 
 import React from 'react';
-// A simple protected route component
+
+/** Logged-out users land on login first; logged-in users skip straight to the dashboard. */
+const LandingRoute = () => {
+  const { isAuthenticated } = useAuth();
+  return <Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />;
+};
+
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useAuth();
-  if (!isAuthenticated) return <Navigate to="/login" />;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
   return <>{children}</>;
 };
 
-// Placeholder Dashboard for after login
-const DashboardPlaceholder = () => {
-  const { logout } = useAuth();
-  return (
-    <div style={{ padding: '2rem', textAlign: 'center' }}>
-      <h1 className="auth-title">Welcome to CampusConnect!</h1>
-      <p style={{ marginBottom: '2rem' }} className="auth-subtitle">You are successfully logged in.</p>
-      <button onClick={logout} className="btn-primary" style={{ maxWidth: '200px', margin: '0 auto' }}>Logout</button>
-    </div>
-  );
-};
 
 function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/" element={<LandingRoute />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -42,9 +41,65 @@ function App() {
             path="/dashboard" 
             element={
               <ProtectedRoute>
-                <DashboardPlaceholder />
+                <Dashboard />
               </ProtectedRoute>
             } 
+          />
+          <Route
+            path="/tasks"
+            element={
+              <ProtectedRoute>
+                <Tasks />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute>
+                <NotificationsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/earn"
+            element={
+              <ProtectedRoute>
+                <HubPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/mentor-collaborations"
+            element={
+              <ProtectedRoute>
+                <HubPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/marketplace"
+            element={
+              <ProtectedRoute>
+                <HubPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/exchange"
+            element={
+              <ProtectedRoute>
+                <HubPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/lost-found"
+            element={
+              <ProtectedRoute>
+                <HubPage />
+              </ProtectedRoute>
+            }
           />
         </Routes>
       </BrowserRouter>

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { User, Phone, Mail, BookOpen, Clock, Lock, UploadCloud, Loader2 } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
+import { registerUser } from '../services/authService';
+import axios from 'axios';
 
 const Signup: React.FC = () => {
   const navigate = useNavigate();
@@ -47,6 +49,7 @@ const Signup: React.FC = () => {
       return;
     }
 
+    // Still require files on frontend for consistency, even if not sent to backend yet
     if (!collegeIdFile || !aadharFile) {
       setError('Please upload the required documents (College ID and Aadhar).');
       return;
@@ -55,12 +58,12 @@ const Signup: React.FC = () => {
     setIsLoading(true);
 
     try {
-      // Simulate an API multipart/form-data request delay
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      // Show pending admin approval message
+      await registerUser(formData);
       setIsSubmitted(true);
     } catch (err: unknown) {
-      if (err instanceof Error) {
+      if (axios.isAxiosError(err) && err.response && err.response.data) {
+        setError(typeof err.response.data === 'string' ? err.response.data : 'Signup failed.');
+      } else if (err instanceof Error) {
         setError(err.message);
       } else {
         setError('Signup failed.');

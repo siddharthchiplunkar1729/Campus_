@@ -46,6 +46,10 @@ public class User implements UserDetails {
     @Enumerated(EnumType.STRING)
     private UserStatus status;
 
+    private Integer karmaPoints = 0;
+    private Integer completedTasksCount = 0;
+    private Double averageRating = 0.0;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));

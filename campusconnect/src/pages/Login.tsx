@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Mail, Lock, ArrowRight, Loader2, User, Shield } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
+import { loginUser } from '../services/authService';
+import axios from 'axios';
 
 const Login: React.FC = () => {
   const [loginType, setLoginType] = useState<'student' | 'admin'>('student');
@@ -11,8 +13,12 @@ const Login: React.FC = () => {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   
-  const { login } = useAuth();
+  const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,32 +32,13 @@ const Login: React.FC = () => {
     setIsLoading(true);
 
     try {
-      // Simulate API Call delay
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // Simulate backend authentication
-      if (loginType === 'admin') {
-        if (identifier === 'admin@campusconnect.com' && password === 'admin') {
-          const mockJwt = 'eyJhbGciOiJIUzI1...admin'; // Fake JWT
-          login(mockJwt);
-          navigate('/dashboard');
-        } else {
-          throw new Error('Invalid Admin credentials');
-        }
-      } else {
-        // Student login mock
-        if (identifier === 'pending@college.edu' && password) {
-          throw new Error('Your account is currently pending Admin approval. Please try again later.');
-        } else if (identifier && password) {
-          const mockJwt = 'eyJhbGciOiJIUzI1...student'; // Fake JWT
-          login(mockJwt);
-          navigate('/dashboard');
-        } else {
-          throw new Error('Invalid Student credentials');
-        }
-      }
+      const response = await loginUser(identifier, password, loginType.toUpperCase());
+      login(response.token);
+      navigate('/dashboard');
     } catch (err: unknown) {
-      if (err instanceof Error) {
+      if (axios.isAxiosError(err) && err.response && err.response.data) {
+        setError(typeof err.response.data === 'string' ? err.response.data : 'An error occurred during login.');
+      } else if (err instanceof Error) {
         setError(err.message);
       } else {
         setError('An error occurred during login.');
