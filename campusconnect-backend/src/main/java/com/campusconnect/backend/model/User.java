@@ -46,9 +46,17 @@ public class User implements UserDetails {
     @Enumerated(EnumType.STRING)
     private UserStatus status;
 
+    @Builder.Default
     private Integer karmaPoints = 0;
+    @Builder.Default
     private Integer completedTasksCount = 0;
+    @Builder.Default
     private Double averageRating = 0.0;
+    @Builder.Default
+    private Integer totalRatings = 0;
+    private String idPhotoPath;
+    @Builder.Default
+    private Boolean suspended = false;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

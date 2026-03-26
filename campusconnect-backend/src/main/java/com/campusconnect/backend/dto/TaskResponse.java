@@ -16,4 +16,10 @@ public class TaskResponse {
     private String status;
     private Integer reward;
     private String createdAt;
+    private String category;
+    private String location;
+    private Boolean urgent;
+    private String creatorName;
+    private Double creatorRating;
+    private String doerName;
 }

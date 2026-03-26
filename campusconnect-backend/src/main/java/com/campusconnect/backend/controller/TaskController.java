@@ -28,6 +28,19 @@ public class TaskController {
 
     private final TaskService taskService;
 
+    @GetMapping
+    public ResponseEntity<List<TaskResponse>> listPublicFeed(@AuthenticationPrincipal User user) {
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(taskService.listPublicFeed(user));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<TaskResponse> get(@PathVariable Integer id) {
+        return ResponseEntity.ok(taskService.getTask(id));
+    }
+
     @GetMapping("/mine")
     public ResponseEntity<List<TaskResponse>> listMine(@AuthenticationPrincipal User user) {
         if (user == null) {
@@ -64,6 +77,36 @@ public class TaskController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         return ResponseEntity.ok(taskService.update(user, id, request));
+    }
+
+    @PostMapping("/{id}/accept")
+    public ResponseEntity<TaskResponse> accept(
+            @AuthenticationPrincipal User user,
+            @PathVariable Integer id) {
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(taskService.acceptTask(user, id));
+    }
+
+    @PostMapping("/{id}/finish")
+    public ResponseEntity<TaskResponse> finish(
+            @AuthenticationPrincipal User user,
+            @PathVariable Integer id) {
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(taskService.markFinished(user, id));
+    }
+
+    @PostMapping("/{id}/complete")
+    public ResponseEntity<TaskResponse> complete(
+            @AuthenticationPrincipal User user,
+            @PathVariable Integer id) {
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(taskService.completeTask(user, id));
     }
 
     @DeleteMapping("/{id}")

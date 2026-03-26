@@ -2,6 +2,9 @@ import api from './api';
 
 export interface AuthResponse {
   token: string;
+  role: string;
+  name: string;
+  userId: number;
 }
 
 export const loginUser = async (email: string, password: string, role: string): Promise<AuthResponse> => {

@@ -21,6 +21,10 @@ public class TaskUpdateRequest {
     @Min(0)
     private Integer reward;
 
+    private String category;
+    private String location;
+    private Boolean urgent;
+
     /** If null, status is left unchanged. */
     private TaskStatus status;
 }

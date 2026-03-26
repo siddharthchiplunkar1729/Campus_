@@ -6,9 +6,14 @@ import {
   Store,
   ArrowLeftRight,
   MapPin,
+  Gift,
+  ShieldCheck,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 const DashboardNav: React.FC = () => {
+  const { role } = useAuth();
+
   const navItems = [
     {
       name: 'Earn',
@@ -16,6 +21,13 @@ const DashboardNav: React.FC = () => {
       icon: Coins,
       color: 'text-yellow-500',
       blurb: 'Small freelancing-style jobs & karma-paid gigs',
+    },
+    {
+      name: 'Karma Store',
+      path: '/karma-store',
+      icon: Gift,
+      color: 'text-red-500',
+      blurb: 'Redeem points for exclusive campus perks',
     },
     {
       name: 'Mentor & collabs',
@@ -46,6 +58,17 @@ const DashboardNav: React.FC = () => {
       blurb: 'Report lost items or post what you found',
     },
   ];
+
+  // Add Admin portal if user is admin
+  if (role === 'ADMIN') {
+    navItems.unshift({
+      name: 'Admin Central',
+      path: '/admin/dashboard',
+      icon: ShieldCheck,
+      color: 'text-indigo-600',
+      blurb: 'Verify students, moderate tasks & view stats',
+    });
+  }
 
   return (
     <div className="nav-grid nav-grid-hub">

@@ -31,6 +31,15 @@ body {
   background-color: #f8fafc;
 }
 
+/* Root App Container */
+.app-root {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
 /* Base Container & Animated Vibrant Background */
 .app-container {
   min-height: 100vh;
@@ -111,6 +120,31 @@ body {
   margin-bottom: 2rem;
   color: #fff;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.logo-badge.logo-link:hover {
+  transform: scale(1.05);
+  background: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.profile-link-btn {
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 0.6rem 1.15rem;
+  background: rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 2rem;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+}
+
+.profile-link-btn:hover {
+  background: rgba(255, 255, 255, 0.5);
+  transform: translateY(-1px);
 }
 
 .auth-branding h1 {
@@ -1134,4 +1168,457 @@ a.hub-cta-btn {
   width: 2rem;
   height: 2rem;
   padding: 0;
+}
+
+/* Chat Overlay & Fixed Elements */
+.chat-trigger {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+  cursor: pointer;
+  z-index: 1000;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chat-trigger:hover {
+  transform: scale(1.1) translateY(-4px);
+  background: var(--secondary);
+  box-shadow: 0 15px 30px -5px rgba(236, 72, 153, 0.5);
+}
+
+.chat-window-fixed {
+  position: fixed;
+  bottom: 6rem;
+  right: 2rem;
+  width: 350px;
+  height: 500px;
+  max-height: 80vh;
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--card-border);
+  border-radius: 1.5rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.chat-header {
+  padding: 1rem 1.5rem;
+  background: rgba(255, 255, 255, 0.3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.chat-header .section-title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.message-bubble {
+  max-width: 80%;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+.message-bubble.me {
+  align-self: flex-end;
+  background: var(--primary);
+  color: white;
+  border-bottom-right-radius: 0.25rem;
+}
+
+.message-bubble.them {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--text-primary);
+  border-bottom-left-radius: 0.25rem;
+}
+
+.chat-footer {
+  padding: 1rem;
+  border-top: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chat-footer .form-input {
+  padding: 0.75rem 1rem;
+}
+
+.btn-icon {
+  width: auto;
+  min-width: 3.5rem;
+  padding: 0;
+}
+
+/* Karma Store & Perks */
+.perks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.perk-card {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--card-border);
+  border-radius: 1.5rem;
+  padding: 2rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.perk-card:hover {
+  transform: translateY(-8px);
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+  border-color: var(--primary);
+}
+
+.perk-icon-wrapper {
+  color: var(--primary);
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+.perk-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+  color: var(--text-primary);
+}
+
+.perk-description {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+  flex: 1;
+}
+
+.perk-cost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: #ca8a04;
+  margin-bottom: 1.5rem;
+}
+
+.btn-redeem {
+  width: 100%;
+  background: var(--text-primary);
+  color: white;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-redeem:hover {
+  background: var(--primary);
+  transform: scale(1.02);
+}
+
+.btn-redeem:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Admin Table Styles */
+.admin-table-container {
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.75rem;
+}
+
+.admin-table th {
+  text-align: left;
+  padding: 1rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.admin-table tbody tr {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--card-border);
+  transition: all 0.2s ease;
+}
+
+.admin-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.7);
+  transform: scale(1.005);
+}
+
+.admin-table td {
+  padding: 1.25rem 1rem;
+}
+
+.admin-table td:first-child { border-radius: 1rem 0 0 1rem; }
+.admin-table td:last-child { border-radius: 0 1rem 1rem 0; }
+
+.user-info-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name { font-weight: 700; color: var(--text-primary); }
+.user-email { font-size: 0.85rem; color: var(--text-secondary); }
+
+.role-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  background: var(--social-bg);
+}
+
+.role-badge.admin { background: rgba(99, 102, 241, 0.15); color: var(--primary); }
+
+.admin-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.icon-btn {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--card-border);
+  background: white;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.icon-btn:hover { background: var(--social-bg); color: var(--text-primary); }
+.icon-btn.success:hover { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+.icon-btn.danger:hover { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+
+/* Student & Admin Layout Styles */
+.student-layout, .admin-layout {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 1rem 2rem;
+}
+
+.nav-container {
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-center {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.nav-icon-link {
+    color: var(--text-secondary);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+}
+
+.nav-icon-link:hover {
+    color: var(--primary);
+    transform: translateY(-2px);
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.glass-badge {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 0.4rem 0.8rem;
+    border-radius: 2rem;
+    display: flex;
+    gap: 0.4rem;
+    font-weight: 700;
+}
+
+.karma-val { color: #ca8a04; }
+.karma-label { color: var(--text-secondary); font-size: 0.75rem; align-self: center; }
+
+.icon-btn-lite {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.icon-btn-lite:hover { color: var(--primary); }
+.icon-btn-lite.danger:hover { color: var(--error); }
+
+.user-profile-dropdown {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.content-container {
+    padding: 2rem;
+    flex: 1;
+}
+
+/* Admin Layout Specifics */
+.admin-layout {
+    flex-direction: row;
+}
+
+.admin-sidebar {
+    width: 280px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 1.5rem;
+    border-radius: 0;
+    border-right: 1px solid var(--card-border);
+}
+
+.sidebar-nav {
+    margin-top: 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.875rem 1rem;
+    border-radius: 0.75rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.4);
+    color: var(--primary);
+}
+
+.sidebar-link.active {
+    background: var(--primary);
+    color: white;
+}
+
+.sidebar-footer {
+    padding-top: 2rem;
+    border-top: 1px solid var(--card-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.admin-user {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.avatar-small {
+    width: 32px;
+    height: 32px;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.admin-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-topbar {
+    padding: 1.25rem 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 0;
+    border-bottom: 1px solid var(--card-border);
+}
+
+.admin-content {
+    padding: 2.5rem;
+    flex: 1;
+}
+
+.loading-container {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }

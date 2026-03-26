@@ -33,7 +33,7 @@ const NotificationList: React.FC<NotificationListProps> = ({ notifications }) =>
               <div className="notification-content">
                 <p className="item-title">{notif.message}</p>
                 <span className="date-text">
-                  {new Date(notif.createdAt).toLocaleString()}
+                  {notif.createdAt ? new Date(notif.createdAt).toLocaleString() : '—'}
                 </span>
               </div>
               {!notif.read && <div className="unread-dot" />}

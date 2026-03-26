@@ -38,9 +38,9 @@ const TaskList: React.FC<TaskListProps> = ({
               <div className="item-info dashboard-task-main">
                 <span className="item-title">{task.title}</span>
                 <span
-                  className={`status-badge status-${task.status.toLowerCase().replace(/_/g, '-')}`}
+                  className={`status-badge status-${(task.status || 'OPEN').toLowerCase().replace(/_/g, '-')}`}
                 >
-                  {task.status.replace(/_/g, ' ')}
+                  {(task.status || 'OPEN').replace(/_/g, ' ')}
                 </span>
               </div>
               <div className="item-meta dashboard-task-meta">

@@ -8,7 +8,6 @@ import com.campusconnect.backend.model.Task;
 import com.campusconnect.backend.model.TaskStatus;
 import com.campusconnect.backend.model.User;
 import com.campusconnect.backend.repository.NotificationRepository;
-import com.campusconnect.backend.repository.RatingRepository;
 import com.campusconnect.backend.repository.TaskRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -23,7 +22,6 @@ import java.util.stream.Collectors;
 public class DashboardService {
 
     private final TaskRepository taskRepository;
-    private final RatingRepository ratingRepository;
     private final NotificationRepository notificationRepository;
 
     public DashboardDTO getDashboardForUser(User user) {
@@ -36,7 +34,7 @@ public class DashboardService {
         dashboard.setCompletedTasksCount(
                 taskRepository.countByDoer_IdAndStatus(userId, TaskStatus.COMPLETED));
 
-        Double avgRating = ratingRepository.getAverageRatingForUser(userId);
+        Double avgRating = user.getAverageRating();
         dashboard.setAverageRating(avgRating != null ? avgRating : 0.0);
 
         List<Task> postedTasks =

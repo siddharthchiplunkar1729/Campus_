@@ -1,4 +1,4 @@
-import React from 'react';
+import { Link } from 'react-router-dom';
 
 interface AuthLayoutProps {
   children: React.ReactNode;
@@ -17,7 +17,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ children, heading, subheading }
       <div className="auth-split">
         <div className="auth-branding">
           <div className="branding-content">
-            <div className="logo-badge">CampusConnect</div>
+            <Link to="/dashboard" className="logo-badge logo-link">CampusConnect</Link>
             <h1>{heading}</h1>
             <p>{subheading}</p>
           </div>

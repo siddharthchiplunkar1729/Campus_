@@ -12,8 +12,9 @@ import {
 } from '../services/taskService';
 import type { TaskDetail } from '../types/taskTypes';
 import axios from 'axios';
+import RatingModal from '../components/RatingModal';
 
-const TASK_STATUSES = ['OPEN', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'EXPIRED'] as const;
+const TASK_STATUSES = ['OPEN', 'IN_PROGRESS', 'FINISHED', 'COMPLETED', 'CANCELLED', 'EXPIRED'] as const;
 
 const CLOSED_STATUSES = new Set(['COMPLETED', 'CANCELLED', 'EXPIRED']);
 
@@ -22,6 +23,9 @@ const emptyForm = () => ({
   description: '',
   reward: '0',
   status: 'OPEN' as string,
+  category: 'Other',
+  location: '',
+  urgent: false,
 });
 
 const Tasks: React.FC = () => {
@@ -37,6 +41,7 @@ const Tasks: React.FC = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [formError, setFormError] = useState('');
+  const [ratingTask, setRatingTask] = useState<TaskDetail | null>(null);
 
   const { data: tasks = [], isLoading, error } = useQuery({
     queryKey: ['myTasks'],
@@ -90,12 +95,21 @@ const Tasks: React.FC = () => {
   const updateMut = useMutation({
     mutationFn: ({ id, body }: { id: number; body: Parameters<typeof updateTask>[1] }) =>
       updateTask(id, body),
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       setFormMode('idle');
       setEditingId(null);
       setForm(emptyForm());
       setFormError('');
       void invalidate();
+      
+      // If the task was just marked COMPLETED by the poster, show the rating modal
+      if (variables.body.status === 'COMPLETED') {
+        // Find the task in the list to get names/IDs
+        const taskObj = tasks.find(t => t.id === variables.id);
+        if (taskObj && taskObj.doerId) {
+          setRatingTask(taskObj);
+        }
+      }
     },
     onError: (e: unknown) => setFormError(resolveError(e)),
   });
@@ -121,6 +135,9 @@ const Tasks: React.FC = () => {
       description: t.description ?? '',
       reward: String(t.reward ?? 0),
       status: t.status,
+      category: t.category ?? 'Other',
+      location: t.location ?? '',
+      urgent: !!t.urgent,
     });
     setFormError('');
   };
@@ -145,6 +162,9 @@ const Tasks: React.FC = () => {
         title: form.title.trim(),
         description: form.description.trim() || undefined,
         reward,
+        category: form.category,
+        location: form.location.trim() || undefined,
+        urgent: form.urgent,
       });
     } else if (formMode === 'edit' && editingId != null) {
       updateMut.mutate({
@@ -154,6 +174,9 @@ const Tasks: React.FC = () => {
           description: form.description.trim() || undefined,
           reward,
           status: form.status,
+          category: form.category,
+          location: form.location.trim() || undefined,
+          urgent: form.urgent,
         },
       });
     }
@@ -251,6 +274,43 @@ const Tasks: React.FC = () => {
                 rows={4}
                 placeholder="What do you need, where, and when?"
               />
+            </div>
+
+            <div className="form-group-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="form-group">
+                <label htmlFor="task-category">Category</label>
+                <select
+                  id="task-category"
+                  className="form-input tasks-select"
+                  value={form.category}
+                  onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+                >
+                  {['Academic', 'Delivery', 'Logistics', 'Digital', 'Other'].map(c => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label htmlFor="task-location">Location (optional)</label>
+                <input
+                  id="task-location"
+                  className="form-input"
+                  style={{ paddingLeft: '1rem' }}
+                  value={form.location}
+                  onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+                  placeholder="e.g. Library, Mess"
+                />
+              </div>
+            </div>
+
+            <div className="form-group checkbox-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', margin: '0.5rem 0' }}>
+              <input
+                id="task-urgent"
+                type="checkbox"
+                checked={form.urgent}
+                onChange={(e) => setForm((f) => ({ ...f, urgent: e.target.checked }))}
+              />
+              <label htmlFor="task-urgent" style={{ margin: 0, fontWeight: 'bold', color: '#ef4444' }}>Mark as Urgent</label>
             </div>
 
             <div className="form-group">
@@ -393,6 +453,19 @@ const Tasks: React.FC = () => {
               ))}
             </ul>
           </div>
+        )}
+
+        {ratingTask && ratingTask.doerId && (
+          <RatingModal
+            taskId={ratingTask.id}
+            revieweeId={ratingTask.doerId}
+            revieweeName={ratingTask.doerName || 'the doer'}
+            onClose={() => setRatingTask(null)}
+            onSuccess={() => {
+              alert('Thank you for rating!');
+              void invalidate();
+            }}
+          />
         )}
       </div>
     </AuthLayout>

@@ -21,6 +21,31 @@ export const updateTask = async (id: number, payload: TaskUpdatePayload): Promis
   return data;
 };
 
+export const fetchPublicTasks = async (): Promise<TaskDetail[]> => {
+  const { data } = await api.get<TaskDetail[]>('/tasks');
+  return data;
+};
+
+export const fetchTaskDetail = async (id: number): Promise<TaskDetail> => {
+  const { data } = await api.get<TaskDetail>(`/tasks/${id}`);
+  return data;
+};
+
+export const acceptTask = async (id: number): Promise<TaskDetail> => {
+  const { data } = await api.post<TaskDetail>(`/tasks/${id}/accept`);
+  return data;
+};
+
+export const finishTask = async (id: number): Promise<TaskDetail> => {
+  const { data } = await api.post<TaskDetail>(`/tasks/${id}/finish`);
+  return data;
+};
+
+export const completeTask = async (id: number): Promise<TaskDetail> => {
+  const { data } = await api.post<TaskDetail>(`/tasks/${id}/complete`);
+  return data;
+};
+
 export const deleteTask = async (id: number): Promise<void> => {
   await api.delete(`/tasks/${id}`);
 };

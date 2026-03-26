@@ -1,3 +1,9 @@
+// Polyfill for Node.js 'global' variable in browser
+if (typeof global === 'undefined') {
+  // @ts-ignore
+  window.global = window;
+}
+
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/index.css'

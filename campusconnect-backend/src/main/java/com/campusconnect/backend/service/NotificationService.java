@@ -6,7 +6,7 @@ import com.campusconnect.backend.model.User;
 import com.campusconnect.backend.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -15,22 +15,31 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class NotificationService {
 
-    private static final DateTimeFormatter ISO = DateTimeFormatter.ISO_DATE_TIME;
-
     private final NotificationRepository notificationRepository;
 
+    public void sendNotification(User user, String message) {
+        Notification notification = Notification.builder()
+                .user(user)
+                .message(message)
+                .isRead(false)
+                .createdAt(LocalDateTime.now())
+                .build();
+        notificationRepository.save(notification);
+    }
+
     public List<NotificationDTO> listMine(User user) {
-        return notificationRepository.findByUser_IdOrderByCreatedAtDesc(user.getId()).stream()
-                .map(this::toDto)
+        return notificationRepository.findByUser_IdOrderByCreatedAtDesc(user.getId(), org.springframework.data.domain.PageRequest.of(0, 50))
+                .stream()
+                .map(this::toDTO)
                 .collect(Collectors.toList());
     }
 
-    private NotificationDTO toDto(Notification n) {
+    private NotificationDTO toDTO(Notification n) {
         NotificationDTO dto = new NotificationDTO();
         dto.setId(n.getId());
         dto.setMessage(n.getMessage());
         dto.setRead(n.isRead());
-        dto.setCreatedAt(n.getCreatedAt() != null ? n.getCreatedAt().format(ISO) : null);
+        dto.setCreatedAt(n.getCreatedAt().format(DateTimeFormatter.ISO_DATE_TIME));
         return dto;
     }
 }

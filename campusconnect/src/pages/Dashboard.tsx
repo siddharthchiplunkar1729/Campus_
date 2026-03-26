@@ -13,12 +13,18 @@ import { useAuth } from '../context/AuthContext';
 import AuthLayout from '../components/AuthLayout';
 
 const Dashboard: React.FC = () => {
-  const { logout } = useAuth();
+  const { logout, setKarmaPoints } = useAuth();
   const queryClient = useQueryClient();
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['dashboardData'],
     queryFn: getDashboardData,
   });
+
+  React.useEffect(() => {
+    if (data?.karmaPoints !== undefined) {
+      setKarmaPoints(data.karmaPoints);
+    }
+  }, [data?.karmaPoints, setKarmaPoints]);
 
   const deleteMut = useMutation({
     mutationFn: deleteTask,
@@ -96,6 +102,9 @@ const Dashboard: React.FC = () => {
             >
               <Plus size={22} strokeWidth={2.5} />
               <span>Add task</span>
+            </Link>
+            <Link to="/profile" className="btn-secondary profile-link-btn">
+              Profile
             </Link>
             <button type="button" onClick={logout} className="logout-btn">
               Logout

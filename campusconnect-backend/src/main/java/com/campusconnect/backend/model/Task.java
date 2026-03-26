@@ -25,6 +25,10 @@ public class Task {
     private User doer;
     @Column(nullable = false)
     private LocalDateTime createdAt;
+    private String category;
+    private String location;
+    @Column(nullable = false)
+    private Boolean urgent = false;
 
 
     @java.lang.SuppressWarnings("all")
@@ -45,6 +49,9 @@ public class Task {
         private User doer;
         @java.lang.SuppressWarnings("all")
         private LocalDateTime createdAt;
+        private String category;
+        private String location;
+        private Boolean urgent;
 
         @java.lang.SuppressWarnings("all")
         TaskBuilder() {
@@ -122,15 +129,30 @@ public class Task {
             return this;
         }
 
+        public Task.TaskBuilder category(final String category) {
+            this.category = category;
+            return this;
+        }
+
+        public Task.TaskBuilder location(final String location) {
+            this.location = location;
+            return this;
+        }
+
+        public Task.TaskBuilder urgent(final Boolean urgent) {
+            this.urgent = urgent;
+            return this;
+        }
+
         @java.lang.SuppressWarnings("all")
         public Task build() {
-            return new Task(this.id, this.title, this.description, this.status, this.reward, this.creator, this.doer, this.createdAt);
+            return new Task(this.id, this.title, this.description, this.status, this.reward, this.creator, this.doer, this.createdAt, this.category, this.location, this.urgent);
         }
 
         @java.lang.Override
         @java.lang.SuppressWarnings("all")
         public java.lang.String toString() {
-            return "Task.TaskBuilder(id=" + this.id + ", title=" + this.title + ", description=" + this.description + ", status=" + this.status + ", reward=" + this.reward + ", creator=" + this.creator + ", doer=" + this.doer + ", createdAt=" + this.createdAt + ")";
+            return "Task.TaskBuilder(id=" + this.id + ", title=" + this.title + ", description=" + this.description + ", status=" + this.status + ", reward=" + this.reward + ", creator=" + this.creator + ", doer=" + this.doer + ", createdAt=" + this.createdAt + ", category=" + this.category + ", location=" + this.location + ", urgent=" + this.urgent + ")";
         }
     }
 
@@ -179,6 +201,18 @@ public class Task {
         return this.createdAt;
     }
 
+    public String getCategory() {
+        return this.category;
+    }
+
+    public String getLocation() {
+        return this.location;
+    }
+
+    public Boolean getUrgent() {
+        return this.urgent;
+    }
+
     @java.lang.SuppressWarnings("all")
     public void setId(final Integer id) {
         this.id = id;
@@ -217,6 +251,18 @@ public class Task {
     @java.lang.SuppressWarnings("all")
     public void setCreatedAt(final LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public void setCategory(final String category) {
+        this.category = category;
+    }
+
+    public void setLocation(final String location) {
+        this.location = location;
+    }
+
+    public void setUrgent(final Boolean urgent) {
+        this.urgent = urgent;
     }
 
     @java.lang.Override
@@ -293,7 +339,7 @@ public class Task {
     }
 
     @java.lang.SuppressWarnings("all")
-    public Task(final Integer id, final String title, final String description, final TaskStatus status, final Integer reward, final User creator, final User doer, final LocalDateTime createdAt) {
+    public Task(final Integer id, final String title, final String description, final TaskStatus status, final Integer reward, final User creator, final User doer, final LocalDateTime createdAt, final String category, final String location, final Boolean urgent) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -302,5 +348,8 @@ public class Task {
         this.creator = creator;
         this.doer = doer;
         this.createdAt = createdAt;
+        this.category = category;
+        this.location = location;
+        this.urgent = urgent;
     }
 }

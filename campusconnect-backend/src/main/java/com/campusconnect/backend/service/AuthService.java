@@ -45,6 +45,7 @@ public class AuthService {
                 .token(null)
                 .name(user.getName())
                 .role(user.getRole().name())
+                .userId(user.getId())
                 .build();
     }
 
@@ -67,6 +68,7 @@ public class AuthService {
                 .token(jwtToken)
                 .role(user.getRole().name())
                 .name(user.getName())
+                .userId(user.getId())
                 .build();
     }
 }

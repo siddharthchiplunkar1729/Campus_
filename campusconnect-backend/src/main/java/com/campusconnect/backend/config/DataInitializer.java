@@ -16,7 +16,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
 
+import org.springframework.transaction.annotation.Transactional;
+
 @Configuration
+@Transactional
 public class DataInitializer {
     private final UserRepository userRepository;
     private final TaskRepository taskRepository;
@@ -26,30 +29,54 @@ public class DataInitializer {
     @Bean
     public CommandLineRunner initData() {
         return args -> {
-            if (userRepository.findByEmail("student@test.com").isPresent()) {
-                return; // Data already exists, skip initialization
+            // Skip seeding only when ALL seed users are present — prevents partial-seed on restart.
+            boolean studentExists = userRepository.findByEmail("student@test.com").isPresent();
+            boolean creatorExists = userRepository.findByEmail("creator@test.com").isPresent();
+            if (studentExists && creatorExists) {
+                return; // Data already fully seeded, skip initialization
             }
 
-            // Create a test student
-            User student = User.builder().name("Test Student").email("student@test.com").mobile("1234567890").password(passwordEncoder.encode("password")).role(Role.STUDENT).status(UserStatus.APPROVED).build();
-            student = userRepository.save(student);
+            // Create test student (skip if already present from a prior partial seed)
+            User student;
+            if (!studentExists) {
+                student = User.builder().name("Test Student").email("student@test.com").mobile("1234567890").password(passwordEncoder.encode("password")).role(Role.STUDENT).status(UserStatus.APPROVED).build();
+                student = userRepository.save(student);
+            } else {
+                student = userRepository.findByEmail("student@test.com").get();
+            }
 
-            User taskCreator = User.builder().name("Task Creator").email("creator@test.com").mobile("0987654321").password(passwordEncoder.encode("password")).role(Role.STUDENT).status(UserStatus.APPROVED).build();
-            taskCreator = userRepository.save(taskCreator);
+            User taskCreator;
+            if (!creatorExists) {
+                taskCreator = User.builder().name("Task Creator").email("creator@test.com").mobile("0987654321").password(passwordEncoder.encode("password")).role(Role.STUDENT).status(UserStatus.APPROVED).build();
+                taskCreator = userRepository.save(taskCreator);
 
-            // Create some tasks posted by the student
-            Task postedTask1 = Task.builder().title("Need help with Calculus").description("Looking for someone to explain integration.").reward(50).status(TaskStatus.OPEN).creator(student).createdAt(LocalDateTime.now().minusDays(1)).build();
-            taskRepository.save(postedTask1);
-            // Create some tasks accepted by the student
-            Task acceptedTask1 = Task.builder().title("Buy Groceries").description("Pick up milk and bread.").reward(30).status(TaskStatus.IN_PROGRESS).creator(taskCreator).doer(student).createdAt(LocalDateTime.now().minusHours(5)).build();
-            taskRepository.save(acceptedTask1);
-            Task completedTask = Task.builder().title("Fix Laptop").description("Help with driver installation.").reward(100).status(TaskStatus.COMPLETED).creator(taskCreator).doer(student).createdAt(LocalDateTime.now().minusDays(3)).build();
-            taskRepository.save(completedTask);
-            // Create some notifications
-            Notification n1 = Notification.builder().message("Welcome to CampusConnect!").user(student).isRead(false).createdAt(LocalDateTime.now().minusDays(2)).build();
-            notificationRepository.save(n1);
-            Notification n2 = Notification.builder().message("Your task \'Buy Groceries\' has been accepted.").user(student).isRead(true).createdAt(LocalDateTime.now().minusHours(2)).build();
-            notificationRepository.save(n2);
+                // Create some tasks posted by the student
+                Task postedTask1 = Task.builder().title("Need help with Calculus").description("Looking for someone to explain integration.").reward(50).status(TaskStatus.OPEN).creator(student).createdAt(LocalDateTime.now().minusDays(1)).build();
+                taskRepository.save(postedTask1);
+                // Create some tasks accepted by the student
+                Task acceptedTask1 = Task.builder().title("Buy Groceries").description("Pick up milk and bread.").reward(30).status(TaskStatus.IN_PROGRESS).creator(taskCreator).doer(student).createdAt(LocalDateTime.now().minusHours(5)).build();
+                taskRepository.save(acceptedTask1);
+                Task completedTask = Task.builder().title("Fix Laptop").description("Help with driver installation.").reward(100).status(TaskStatus.COMPLETED).creator(taskCreator).doer(student).createdAt(LocalDateTime.now().minusDays(3)).build();
+                taskRepository.save(completedTask);
+                // Create some notifications
+                Notification n1 = Notification.builder().message("Welcome to CampusConnect!").user(student).isRead(false).createdAt(LocalDateTime.now().minusDays(2)).build();
+                notificationRepository.save(n1);
+                Notification n2 = Notification.builder().message("Your task 'Buy Groceries' has been accepted.").user(student).isRead(true).createdAt(LocalDateTime.now().minusHours(2)).build();
+                notificationRepository.save(n2);
+            }
+
+            // Create admin if not exists
+            if (userRepository.findByEmail("admin@test.com").isEmpty()) {
+                User admin = User.builder()
+                    .name("Platform Admin")
+                    .email("admin@test.com")
+                    .mobile("9999999999")
+                    .password(passwordEncoder.encode("password"))
+                    .role(Role.ADMIN)
+                    .status(UserStatus.APPROVED)
+                    .build();
+                userRepository.save(admin);
+            }
         };
     }
 

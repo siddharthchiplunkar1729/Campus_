@@ -33,8 +33,12 @@ const Login: React.FC = () => {
 
     try {
       const response = await loginUser(identifier, password, loginType.toUpperCase());
-      login(response.token);
-      navigate('/dashboard');
+      login(response.token, response.role, response.name, response.userId);
+      if (response.role === 'ADMIN') {
+        navigate('/admin/dashboard');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err: unknown) {
       if (axios.isAxiosError(err) && err.response && err.response.data) {
         setError(typeof err.response.data === 'string' ? err.response.data : 'An error occurred during login.');

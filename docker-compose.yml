@@ -1,59 +1,46 @@
-# Build and run database + API + web UI in one shot:
-#   docker compose up --build
-#   docker compose up --build -d    (detached)
-#
-# URLs (from your machine):
-#   Frontend  http://localhost:5173
-#   API       http://localhost:8080
-#   Postgres  localhost:5433  (user/password/db match services below)
+version: '3.8'
 
 services:
-  db:
+  database:
     image: postgres:15-alpine
     container_name: campusconnect-db
     environment:
-      POSTGRES_DB: campusconnectdb
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
+      - POSTGRES_USER=campususer
+      - POSTGRES_PASSWORD=campuspass
+      - POSTGRES_DB=campusconnect
     ports:
       - "5433:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d campusconnectdb"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U campususer -d campusconnect"]
+      interval: 10s
       timeout: 5s
-      retries: 10
-      start_period: 10s
+      retries: 5
     restart: unless-stopped
 
   backend:
     build:
       context: ./campusconnect-backend
-      dockerfile: Dockerfile
     container_name: campusconnect-backend
-    ports:
-      - "8080:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/campusconnectdb
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: password
-      DB_PASSWORD: password
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://database:5432/campusconnect
+      - SPRING_DATASOURCE_USERNAME=campususer
+      - SPRING_DATASOURCE_PASSWORD=campuspass
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    ports:
+      - "8081:8080"
     depends_on:
-      db:
+      database:
         condition: service_healthy
     restart: unless-stopped
 
   frontend:
     build:
       context: ./campusconnect
-      dockerfile: Dockerfile
     container_name: campusconnect-frontend
+    environment:
+      - BACKEND_URL=http://backend:8080
     ports:
       - "5173:80"
     depends_on:
       - backend
     restart: unless-stopped
-
-volumes:
-  postgres_data:

@@ -19,4 +19,8 @@ public class TaskCreateRequest {
     @NotNull
     @Min(0)
     private Integer reward;
+
+    private String category;
+    private String location;
+    private Boolean urgent;
 }

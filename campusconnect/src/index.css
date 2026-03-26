@@ -130,6 +130,30 @@ code {
   font-size: 42px;
 }
 
+.logo-link {
+  text-decoration: none;
+  display: inline-block;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.logo-link:hover {
+  transform: scale(1.05);
+  background: var(--accent);
+  color: #fff !important;
+}
+
+.dashboard-header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.profile-link-btn {
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
 .logout-btn {
   padding: 10px 20px;
   background: var(--social-bg);
@@ -138,6 +162,8 @@ code {
   color: var(--text-h);
   cursor: pointer;
   transition: all 0.2s;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .logout-btn:hover {
